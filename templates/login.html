@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="login-container">
+    <div class="card login-card">
+        <div class="logo-section">
+            <h1 class="logo">Hawasummaa</h1>
+            <p class="tagline">Welcome to Hawasummaa</p>
+            <p class="subtitle">Please login to continue</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('login') }}" class="login-form">
+            <div class="form-group">
+                <input type="email" name="email" placeholder="Email Address" required autofocus>
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-login">Login</button>
+        </form>
+        
+        <div class="auth-footer">
+            <span class="new-label">NEW</span>
+            <a href="{{ url_for('register') }}" class="register-link">Register</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="home-container">
+    <!-- Sidebar / Profile Card -->
+    <aside class="sidebar">
+        <div class="profile-card card">
+            <div class="profile-header">
+                <div class="avatar">
+                    <span>{{ name[0]|upper if name else 'U' }}</span>
+                </div>
+                <h2 class="profile-name">{{ name }}</h2>
+                <p class="profile-email">{{ email }}</p>
+                <div class="profile-id">
+                    <span class="id-label">ID:</span>
+                    <span class="id-value">{{ display_id }}</span>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-logout">Logout</a>
+            </div>
+        </div>
+        
+        <div class="info-card card">
+            <h3>About Hawasummaa</h3>
+            <p>Share your thoughts, connect with others, and be part of our growing community.</p>
+        </div>
+    </aside>
+    
+    <!-- Main Feed -->
+    <main class="feed">
+        <!-- Create Post Card -->
+        <div class="create-post-card card">
+            <form method="POST" action="{{ url_for('create_post') }}" class="create-post-form">
+                <textarea name="post_content" placeholder="What's on your mind, {{ name }}?" maxlength="500" rows="3" required></textarea>
+                <div class="post-actions">
+                    <span class="char-counter">0/500</span>
+                    <button type="submit" class="btn btn-primary btn-post">Post</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Posts Feed -->
+        <div class="posts-feed">
+            <h2 class="feed-title">Community Posts</h2>
+            
+            {% if posts %}
+                {% for post in posts %}
+                <div class="post-card card">
+                    <div class="post-header">
+                        <div class="post-author-avatar">
+                            <span>{{ post.author_name[0]|upper if post.author_name else '?' }}</span>
+                        </div>
+                        <div class="post-author-info">
+                            <span class="post-author-name">{{ post.author_name }}</span>
+                            <span class="post-date">{{ post.formatted_date }}</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>{{ post.content }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-feed card">
+                    <p>No posts yet. Be the first to share something!</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+
+<script>
+    // Character counter for post textarea
+    const textarea = document.querySelector('textarea[name="post_content"]');
+    const counter = document.querySelector('.char-counter');
+    
+    if (textarea && counter) {
+        textarea.addEventListener('input', function() {
+            const length = this.value.length;
+            counter.textContent = length + '/500';
+            if (length > 500) {
+                counter.style.color = 'var(--error-color)';
+            } else if (length > 450) {
+                counter.style.color = 'var(--warning-color)';
+            } else {
+                counter.style.color = 'var(--text-muted)';
+            }
+        });
+    }
+</script>
+{% endblock %}

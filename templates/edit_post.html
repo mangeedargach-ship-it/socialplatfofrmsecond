@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Post - Hawasummaa</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: blue; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 5px; }
+        .cancel { background: gray; text-decoration: none; padding: 10px 20px; color: white; display: inline-block; margin-left: 10px; border-radius: 5px; }
+        .error { color: red; }
+        .success { color: green; }
+        .footer { margin-top: 50px; padding: 20px; text-align: center; border-top: 1px solid #ccc; font-size: 12px; color: gray; }
+        .footer a { color: blue; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <h2>Edit Your Post</h2>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <form method="POST">
+        <textarea name="content" maxlength="500" rows="6" required>{{ post.content }}</textarea><br>
+        <button type="submit">Save Changes</button>
+        <a href="/home" class="cancel">Cancel</a>
+    </form>
+    
+    <div class="footer">
+        <p>🔗 Live App: <a href="https://hawaasummaa-nine.vercel.app" target="_blank">https://hawaasummaa-nine.vercel.app</a></p>
+    </div>
+</body>
+</html>

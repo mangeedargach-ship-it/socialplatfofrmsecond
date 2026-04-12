@@ -107,15 +107,18 @@ def home():
         date = post.get('created_at')
         formatted_date = date.strftime('%m/%d/%Y, %I:%M %p') if isinstance(date, datetime) else ""
         posts.append({
+            'author_id': str(post.get('author_id', '')),
             'author_name': post.get('author_name', 'Unknown'),
             'content': post.get('content', ''),
-            'formatted_date': formatted_date
+            'formatted_date': formatted_date,
+            '_id': str(post['_id'])
         })
     
     return render_template('home.html', 
                          name=session.get('user_name'),
                          email=session.get('user_email'),
                          display_id=session.get('user_display_id'),
+                         user_id=session.get('user_id'),
                          posts=posts)
 
 @app.route('/create-post', methods=['POST'])
@@ -132,11 +135,95 @@ def create_post():
         flash('Post created!', 'success')
     return redirect(url_for('home'))
 
+# ============ NEW FEATURES ============
+
+@app.route('/profile/<user_id>')
+@login_required
+def profile(user_id):
+    # Get user information
+    user = users_collection.find_one({'_id': ObjectId(user_id)})
+    if not user:
+        flash('User not found!', 'error')
+        return redirect(url_for('home'))
+    
+    # Get user's posts
+    user_posts = posts_collection.find({'author_id': user_id}).sort('created_at', -1)
+    
+    # Format posts
+    posts = []
+    for post in user_posts:
+        date = post.get('created_at')
+        formatted_date = date.strftime('%m/%d/%Y, %I:%M %p') if isinstance(date, datetime) else ""
+        posts.append({
+            'author_name': post.get('author_name', 'Unknown'),
+            'content': post.get('content', ''),
+            'formatted_date': formatted_date,
+            '_id': str(post['_id'])
+        })
+    
+    # Check if viewing own profile
+    is_own_profile = (session.get('user_id') == user_id)
+    
+    return render_template('profile.html', 
+                         profile_user=user, 
+                         posts=posts,
+                         is_own_profile=is_own_profile)
+
+@app.route('/delete-post/<post_id>', methods=['POST'])
+@login_required
+def delete_post(post_id):
+    try:
+        # Find the post
+        post = posts_collection.find_one({'_id': ObjectId(post_id)})
+        
+        # Check if post exists and user owns it
+        if post and post['author_id'] == session.get('user_id'):
+            posts_collection.delete_one({'_id': ObjectId(post_id)})
+            flash('Post deleted successfully!', 'success')
+        else:
+            flash('You cannot delete this post!', 'error')
+    except Exception as e:
+        flash(f'Error deleting post: {e}', 'error')
+    
+    return redirect(url_for('home'))
+
+@app.route('/edit-post/<post_id>', methods=['GET', 'POST'])
+@login_required
+def edit_post(post_id):
+    try:
+        # Find the post
+        post = posts_collection.find_one({'_id': ObjectId(post_id)})
+        
+        # Check if post exists and user owns it
+        if not post:
+            flash('Post not found!', 'error')
+            return redirect(url_for('home'))
+        
+        if post['author_id'] != session.get('user_id'):
+            flash('You cannot edit this post!', 'error')
+            return redirect(url_for('home'))
+        
+        if request.method == 'POST':
+            new_content = request.form.get('content', '').strip()
+            if new_content and len(new_content) <= 500:
+                posts_collection.update_one(
+                    {'_id': ObjectId(post_id)},
+                    {'$set': {'content': new_content}}
+                )
+                flash('Post updated successfully!', 'success')
+                return redirect(url_for('home'))
+            else:
+                flash('Content must be between 1-500 characters!', 'error')
+        
+        return render_template('edit_post.html', post=post)
+    except Exception as e:
+        flash(f'Error: {e}', 'error')
+        return redirect(url_for('home'))
+
 @app.route('/logout')
 def logout():
     session.clear()
     return redirect(url_for('login'))
 
-# THIS IS CRITICAL - Starts the Flask server
 if __name__ == '__main__':
     app.run(debug=True)

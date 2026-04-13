@@ -2,84 +2,122 @@
 <html>
 <head>
     <title>Home - Hawasummaa</title>
-    ///hawaasummaaa
-
-
-<title>Modern Ten Snowy</title>
-<meta name="title" content="Modern Ten Snowy">
-<meta name="description" content="A Modern Project Interface created for performance and design.">
-
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://modern-ten-snowy.vercel.app/">
-<meta property="og:title" content="Modern Ten Snowy">
-<meta property="og:description" content="A Modern Project Interface created for performance and design.">
-<meta property="og:image" content="https://modern-ten-snowy.vercel.app/static/og-image.png">
-
-<meta property="twitter:card" content="summary_large_image">
-<meta property="twitter:url" content="https://modern-ten-snowy.vercel.app/">
-<meta property="twitter:title" content="Modern Ten Snowy">
-<meta property="twitter:description" content="A Modern Project Interface created for performance and design.">
-
-
-
-    ///hawaasummaa
-    <style>
-        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
-        .post { border: 1px solid #ccc; margin: 10px 0; padding: 10px; border-radius: 5px; }
-        .post strong { color: blue; }
-        .post small { color: gray; }
-        textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
-        button { background: blue; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 5px; }
-        .logout { color: red; text-decoration: none; }
-        .post-actions { margin-top: 10px; }
-        .edit-btn { background: orange; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px; font-size: 12px; }
-        .delete-btn { background: red; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; }
-        .profile-link { color: blue; text-decoration: none; }
-        .footer { margin-top: 50px; padding: 20px; text-align: center; border-top: 1px solid #ccc; font-size: 12px; color: gray; }
-        .footer a { color: blue; text-decoration: none; }
-    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <h2>Welcome, {{ name }}!</h2>
-    <p><strong>Display ID:</strong> {{ display_id }}</p>
-    <p><strong>Email:</strong> {{ email }}</p>
-    
-    <h3>Create a Post</h3>
-    <form method="POST" action="/create-post">
-        <textarea name="post_content" maxlength="500" placeholder="What's on your mind? (max 500 characters)" rows="4" required></textarea><br>
-        <button type="submit">Share Post</button>
-    </form>
-    
-    <h3>Recent Posts</h3>
-    {% if posts %}
-        {% for post in posts %}
-            <div class="post">
-                <strong>
-                    <a href="/profile/{{ post.author_id }}" class="profile-link">{{ post.author_name }}</a>
-                </strong>
-                <p>{{ post.content }}</p>
-                <small>{{ post.formatted_date }}</small>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="home-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="card profile-card">
+                    <div class="avatar">
+                        <span>{{ name[0]|upper }}</span>
+                    </div>
+                    <div class="profile-header">
+                        <h3 class="profile-name">{{ name }}</h3>
+                        <p class="profile-email">{{ email }}</p>
+                        <div class="profile-id">
+                            <span class="id-label">Display ID:</span>
+                            <span class="id-value">{{ display_id }}</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <a href="/profile/{{ user_id }}" class="btn btn-secondary" style="display: block; margin-bottom: 0.5rem; text-decoration: none;">View Profile</a>
+                        <a href="/logout" class="btn btn-logout" style="display: block; text-decoration: none;">Logout</a>
+                    </div>
+                </div>
                 
-                {% if post.author_id == user_id %}
-                <div class="post-actions">
-                    <a href="/edit-post/{{ post._id }}" class="edit-btn">Edit</a>
-                    <form method="POST" action="/delete-post/{{ post._id }}" style="display: inline;">
-                        <button type="submit" class="delete-btn" onclick="return confirm('Are you sure you want to delete this post?')">Delete</button>
+                <div class="card info-card">
+                    <h3>About Hawasummaa</h3>
+                    <p>A social platform where you can share your thoughts, connect with others, and express yourself freely.</p>
+                </div>
+            </aside>
+            
+            <!-- Main Feed -->
+            <main class="feed">
+                <div class="card create-post-card">
+                    <h3>Create a Post</h3>
+                    <form method="POST" action="/create-post" class="create-post-form">
+                        <textarea name="post_content" maxlength="500" placeholder="What's on your mind? (max 500 characters)" rows="4" required></textarea>
+                        <div class="post-actions">
+                            <span class="char-counter">0/500</span>
+                            <button type="submit" class="btn btn-primary btn-post">Share Post</button>
+                        </div>
                     </form>
                 </div>
+                
+                <h3 class="feed-title">Recent Posts</h3>
+                {% if posts %}
+                    {% for post in posts %}
+                        <div class="card post-card" data-post-id="{{ post._id }}">
+                            <div class="post-header">
+                                <div class="post-author-avatar">
+                                    <span>{{ post.author_name[0]|upper }}</span>
+                                </div>
+                                <div class="post-author-info">
+                                    <a href="/profile/{{ post.author_id }}" class="post-author-name">{{ post.author_name }}</a>
+                                    <span class="post-date">{{ post.formatted_date }}</span>
+                                </div>
+                            </div>
+                            <div class="post-content">
+                                <p>{{ post.content }}</p>
+                                {% if post.author_id == user_id %}
+                                <div class="post-action-buttons">
+                                    <a href="/edit-post/{{ post._id }}" class="edit-btn">Edit</a>
+                                    <form method="POST" action="/delete-post/{{ post._id }}" style="display: inline;">
+                                        <button type="submit" class="delete-btn" onclick="return confirm('Are you sure you want to delete this post?')">Delete</button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="card empty-feed">
+                        <p>No posts yet. Be the first to post!</p>
+                    </div>
                 {% endif %}
-            </div>
-        {% endfor %}
-    {% else %}
-        <p>No posts yet. Be the first to post!</p>
-    {% endif %}
-    
-    <br>
-    <a href="/logout" class="logout">Logout</a>
-    
-    <div class="footer">
-        <p>🔗 Live App: <a href="https://hawaasummaa-nine.vercel.app" target="_blank">https://hawaasummaa-nine.vercel.app</a></p>
-        <p>© 2024 Hawasummaa Social Platform</p>
+            </main>
+        </div>
     </div>
+    
+    <script>
+        // Auto-hide flash messages
+        setTimeout(function() {
+            const flashes = document.querySelectorAll('.flash');
+            flashes.forEach(flash => {
+                flash.style.opacity = '0';
+                setTimeout(() => flash.remove(), 300);
+            });
+        }, 4000);
+        
+        // Character counter for post textarea
+        const textarea = document.querySelector('textarea[name="post_content"]');
+        if (textarea) {
+            const counter = document.querySelector('.char-counter');
+            textarea.addEventListener('input', function() {
+                const count = this.value.length;
+                counter.textContent = count + '/500';
+                if (count > 500) {
+                    counter.style.color = 'red';
+                } else {
+                    counter.style.color = '';
+                }
+            });
+        }
+    </script>
 </body>
 </html>

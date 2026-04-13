@@ -2,52 +2,107 @@
 <html>
 <head>
     <title>{{ profile_user.name }}'s Profile - Hawasummaa</title>
-    <style>
-        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
-        .post { border: 1px solid #ccc; margin: 10px 0; padding: 10px; border-radius: 5px; }
-        .post small { color: gray; }
-        .profile-header { background: #f0f0f0; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
-        .back-link { display: inline-block; margin-top: 20px; color: blue; text-decoration: none; }
-        .edit-btn { background: orange; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px; font-size: 12px; }
-        .delete-btn { background: red; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; }
-        .footer { margin-top: 50px; padding: 20px; text-align: center; border-top: 1px solid #ccc; font-size: 12px; color: gray; }
-        .footer a { color: blue; text-decoration: none; }
-    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="profile-header">
-        <h2>{{ profile_user.name }}</h2>
-        <p><strong>Email:</strong> {{ profile_user.email }}</p>
-        <p><strong>Display ID:</strong> {{ profile_user.display_id }}</p>
-        <p><strong>Member since:</strong> {{ profile_user.created_at.strftime('%B %d, %Y') if profile_user.created_at else 'Unknown' }}</p>
-    </div>
-    
-    <h3>{{ profile_user.name }}'s Posts</h3>
-    {% if posts %}
-        {% for post in posts %}
-            <div class="post">
-                <p>{{ post.content }}</p>
-                <small>{{ post.formatted_date }}</small>
-                
-                {% if is_own_profile %}
-                <div style="margin-top: 10px;">
-                    <a href="/edit-post/{{ post._id }}" class="edit-btn">Edit</a>
-                    <form method="POST" action="/delete-post/{{ post._id }}" style="display: inline;">
-                        <button type="submit" class="delete-btn" onclick="return confirm('Delete this post?')">Delete</button>
-                    </form>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
                 </div>
-                {% endif %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="profile-page">
+            <div class="profile-header-card card">
+                <div class="profile-cover"></div>
+                <div class="profile-info">
+                    <div class="profile-avatar-large">
+                        <span>{{ profile_user.name[0]|upper }}</span>
+                    </div>
+                    <div class="profile-details">
+                        <h1>{{ profile_user.name }}</h1>
+                        <p class="profile-display-id">@{{ profile_user.display_id }}</p>
+                        <p class="profile-email">{{ profile_user.email }}</p>
+                        {% if profile_user.bio %}
+                            <p class="profile-bio">{{ profile_user.bio }}</p>
+                        {% endif %}
+                        <div class="profile-meta">
+                            {% if profile_user.location %}
+                                <span>📍 {{ profile_user.location }}</span>
+                            {% endif %}
+                            {% if profile_user.website %}
+                                <span>🔗 <a href="{{ profile_user.website }}" target="_blank">{{ profile_user.website }}</a></span>
+                            {% endif %}
+                            <span>📅 Joined {{ profile_user.created_at.strftime('%B %Y') if profile_user.created_at else 'Recently' }}</span>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="stat">
+                                <span class="stat-number">{{ post_count }}</span>
+                                <span class="stat-label">Posts</span>
+                            </div>
+                        </div>
+                        {% if is_own_profile %}
+                            <a href="/profile/edit" class="btn btn-secondary edit-profile-btn">Edit Profile</a>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-        {% endfor %}
-    {% else %}
-        <p>No posts yet.</p>
-    {% endif %}
-    
-    <br>
-    <a href="/home" class="back-link">← Back to Home</a>
-    
-    <div class="footer">
-        <p>🔗 Live App: <a href="https://hawaasummaa-nine.vercel.app" target="_blank">https://hawaasummaa-nine.vercel.app</a></p>
+            
+            <div class="profile-content">
+                <div class="profile-tabs">
+                    <button class="tab-btn active" data-tab="posts">Posts</button>
+                </div>
+                
+                <div class="tab-content active" id="posts-tab">
+                    <h3>{{ profile_user.name }}'s Posts</h3>
+                    {% if posts %}
+                        {% for post in posts %}
+                            <div class="card post-card">
+                                <div class="post-content">
+                                    <p>{{ post.content }}</p>
+                                    <div class="post-footer">
+                                        <small>{{ post.formatted_date }}</small>
+                                        {% if is_own_profile %}
+                                            <div class="post-action-buttons">
+                                                <a href="/edit-post/{{ post._id }}" class="edit-btn">Edit</a>
+                                                <form method="POST" action="/delete-post/{{ post._id }}" style="display: inline;">
+                                                    <button type="submit" class="delete-btn" onclick="return confirm('Delete this post?')">Delete</button>
+                                                </form>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="card empty-feed">
+                            <p>No posts yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="back-link-container">
+                <a href="/home" class="back-link">← Back to Home</a>
+            </div>
+        </div>
     </div>
+    
+    <script>
+        setTimeout(function() {
+            const flashes = document.querySelectorAll('.flash');
+            flashes.forEach(flash => {
+                flash.style.opacity = '0';
+                setTimeout(() => flash.remove(), 300);
+            });
+        }, 4000);
+    </script>
 </body>
 </html>
